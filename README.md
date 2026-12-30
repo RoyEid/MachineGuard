@@ -14,7 +14,7 @@ operator when a value is too high, and it stops the motor when a value is critic
 The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls the motor.
 
 <p align="center">
-  <img src="docs/prototype.jpg" width="720" alt="The MachineGuard prototype: the NUCLEO board between two breadboards with the motor, the sensors, the joystick, the OLED, the LEDs and the buzzer">
+  <img src="docs/prototype.jpg" width="100%" alt="The MachineGuard prototype: the NUCLEO board between two breadboards with the motor, the sensors, the joystick, the OLED, the LEDs and the buzzer">
   <br><em>Our prototype</em>
 </p>
 
