@@ -13,6 +13,11 @@ operator when a value is too high, and it stops the motor when a value is critic
 
 The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls the motor.
 
+<p align="center">
+  <img src="docs/prototype.jpg" width="720" alt="The MachineGuard prototype: the NUCLEO board between two breadboards with the motor, the sensors, the joystick, the OLED, the LEDs and the buzzer">
+  <br><em>Our prototype</em>
+</p>
+
 ## Contents
 
 - [Features](#features)
@@ -104,7 +109,7 @@ stateDiagram-v2
 | L9110S motor driver | A-1A / A-1B | PF9 / PF7 | TIM14 PWM at 20 kHz, GPIO |
 | Start / stop / reset button | One side, the other side to GND | PF8 | Interrupt |
 | LEDs: green / yellow / red | One resistor for each LED, to GND | PG14 (D2) / PE13 (D3) / PD14 (D10) | GPIO |
-| Passive buzzer | Both legs. Recommended: 330 Ω in series, never less than 150 Ω | PB5 (D11) and PA5 (D13) | TIM3, TIM2 |
+| Passive buzzer | One leg, the other leg to GND. For a louder sound, connect the other leg to PA5 (D13). Recommended: 330 Ω in series, never less than 150 Ω | PB5 (D11) | TIM3, TIM2 |
 
 **Power**
 
