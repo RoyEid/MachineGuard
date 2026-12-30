@@ -40,55 +40,7 @@ The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls 
 
 ## System architecture
 
-```mermaid
-flowchart LR
-  subgraph IN["Sensors and inputs"]
-    MPU["MPU6500<br/>vibration"]
-    INA["INA219<br/>current and voltage"]
-    LM["LM35<br/>temperature"]
-    JOY["Joystick"]
-    BTN["Button"]
-  end
-  subgraph M4["Cortex-M4: measure"]
-    T1["MPU6050Task"]
-    T2["INA219Task"]
-    T3["TemperatureTask"]
-    T4["JoystickTask"]
-    PUB["PublishTask"]
-  end
-  SH[("Shared memory<br/>SRAM4")]
-  subgraph M7["Cortex-M7: decide and control"]
-    MON["MonitorTask<br/>state machine"]
-    DIS["SensorTask<br/>display"]
-    LOG["LogTask"]
-  end
-  subgraph OUT["Outputs"]
-    MOT["L9110S driver<br/>and motor"]
-    LED["LEDs and buzzer"]
-    OLED["OLED"]
-    PC["Serial log"]
-  end
-  MPU --> T1
-  INA --> T2
-  LM --> T3
-  JOY --> T4
-  T1 --> PUB
-  T2 --> PUB
-  T3 --> PUB
-  T4 --> PUB
-  PUB --> SH
-  SH --> MON
-  BTN -->|"interrupt and queue"| MON
-  MON --> MOT
-  MON --> LED
-  MON -->|"queue"| DIS
-  MON -->|"queue"| LOG
-  DIS --> OLED
-  LOG --> PC
-  %% Empty space, so that the zoom buttons of GitHub do not cover the outputs
-  OLED ~~~ SPACE["empty space here"]
-  style SPACE fill:none,stroke:none,color:transparent
-```
+![Architecture: inputs, Cortex-M4 tasks, shared memory, Cortex-M7 tasks and outputs](docs/architecture.svg)
 
 ## State machine
 
@@ -247,6 +199,7 @@ MachineGuard/
 ├── Common/              Start-up code for both cores
 ├── Drivers/             CMSIS, STM32 HAL and board support files
 ├── Middlewares/         FreeRTOS
+├── docs/                Pictures for this README
 └── MachineGuard.ioc     STM32CubeMX configuration
 ```
 

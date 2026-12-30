@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 808" width="1020" height="808" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="MachineGuard architecture: inputs, Cortex-M4 tasks, shared memory, Cortex-M7 tasks and outputs"><defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#374151"/></marker></defs><rect width="1020" height="808" rx="14" fill="#ffffff"/>
+<rect x="16" y="16" width="988" height="88" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="34" y="57.0" font-size="18" font-weight="700" fill="#1f2937">Inputs</text><text x="34" y="79.0" font-size="15" fill="#4b5563">sensors, user</text>
+<rect x="16" y="140" width="988" height="186" rx="12" fill="#ecfdf5" stroke="#86efac" stroke-width="1.5"/>
+<text x="34" y="230.0" font-size="18" font-weight="700" fill="#1f2937">Cortex-M4</text><text x="34" y="252.0" font-size="15" fill="#4b5563">measures</text>
+<rect x="16" y="462" width="988" height="206" rx="12" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+<text x="34" y="562.0" font-size="18" font-weight="700" fill="#1f2937">Cortex-M7</text><text x="34" y="584.0" font-size="15" fill="#4b5563">decides</text>
+<rect x="16" y="704" width="988" height="88" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="34" y="745.0" font-size="18" font-weight="700" fill="#1f2937">Outputs</text><text x="34" y="767.0" font-size="15" fill="#4b5563">motor, user</text>
+<rect x="170" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="245.0" y="57.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">MPU6500</text><text x="245.0" y="77.0" text-anchor="middle" font-size="15" fill="#374151">vibration</text>
+<rect x="338" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="413.0" y="57.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">INA219</text><text x="413.0" y="77.0" text-anchor="middle" font-size="15" fill="#374151">current, voltage</text>
+<rect x="506" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="581.0" y="57.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">LM35</text><text x="581.0" y="77.0" text-anchor="middle" font-size="15" fill="#374151">temperature</text>
+<rect x="674" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="749.0" y="57.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Joystick</text><text x="749.0" y="77.0" text-anchor="middle" font-size="15" fill="#374151">power, page</text>
+<rect x="842" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="917.0" y="57.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Button</text><text x="917.0" y="77.0" text-anchor="middle" font-size="15" fill="#374151">start, stop, reset</text>
+<path d="M245.0 90V155" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="170" y="158" width="150" height="48" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="245.0" y="188.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">MPU6050Task</text>
+<path d="M245.0 206V251" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M413.0 90V155" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="338" y="158" width="150" height="48" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="413.0" y="188.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">INA219Task</text>
+<path d="M413.0 206V251" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M581.0 90V155" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="506" y="158" width="150" height="48" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="581.0" y="188.0" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">TemperatureTask</text>
+<path d="M581.0 206V251" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M749.0 90V155" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="674" y="158" width="150" height="48" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="749.0" y="188.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">JoystickTask</text>
+<path d="M749.0 206V251" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="170" y="254" width="654" height="52" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="497.0" y="277.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">PublishTask</text><text x="497.0" y="297.0" text-anchor="middle" font-size="15" fill="#374151">one complete set of values, 10 times per second</text>
+<path d="M497.0 306V353" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="307.0" y="356" width="380" height="52" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="497.0" y="379.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Shared memory (SRAM4)</text><text x="497.0" y="399.0" text-anchor="middle" font-size="15" fill="#374151">a counter protects the values</text>
+<path d="M497.0 408V477" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M917.0 90V477" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="927.0" y="378" font-size="15" fill="#374151">interrupt</text><text x="927.0" y="397" font-size="15" fill="#374151">and queue</text>
+<rect x="170" y="480" width="822" height="56" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<text x="581.0" y="505.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">MonitorTask</text><text x="581.0" y="525.0" text-anchor="middle" font-size="15" fill="#374151">state machine and protection</text>
+<path d="M581.0 536V595" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="590.0" y="572.0" font-size="15" fill="#374151">queue</text>
+<path d="M749.0 536V595" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="758.0" y="572.0" font-size="15" fill="#374151">queue</text>
+<rect x="506" y="598" width="150" height="52" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<text x="581.0" y="621.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">SensorTask</text><text x="581.0" y="641.0" text-anchor="middle" font-size="15" fill="#374151">display</text>
+<rect x="674" y="598" width="150" height="52" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<text x="749.0" y="621.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">LogTask</text><text x="749.0" y="641.0" text-anchor="middle" font-size="15" fill="#374151">serial log</text>
+<path d="M245.0 536V715" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="254.0" y="632.0" font-size="15" fill="#374151">PWM</text>
+<path d="M413.0 536V715" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="422.0" y="632.0" font-size="15" fill="#374151">GPIO, PWM</text>
+<path d="M581.0 650V715" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="590.0" y="689.0" font-size="15" fill="#374151">I2C</text>
+<path d="M749.0 650V715" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="758.0" y="689.0" font-size="15" fill="#374151">UART</text>
+<rect x="170" y="718" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="245.0" y="745.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">L9110S driver</text><text x="245.0" y="765.0" text-anchor="middle" font-size="15" fill="#374151">DC motor</text>
+<rect x="338" y="718" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="413.0" y="745.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">LEDs, buzzer</text><text x="413.0" y="765.0" text-anchor="middle" font-size="15" fill="#374151">state and alarm</text>
+<rect x="506" y="718" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="581.0" y="745.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">OLED</text><text x="581.0" y="765.0" text-anchor="middle" font-size="15" fill="#374151">live values</text>
+<rect x="674" y="718" width="150" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<text x="749.0" y="745.0" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">PC</text><text x="749.0" y="765.0" text-anchor="middle" font-size="15" fill="#374151">115200 baud</text>
+</svg>
