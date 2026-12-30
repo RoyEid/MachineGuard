@@ -1,41 +1,59 @@
-# MachineGuard
+<a id="readme-top"></a>
 
-**Real-time DC motor monitoring and protection on a dual-core STM32H755, with FreeRTOS on both cores.**
+<p align="center">
+  <img src="docs/banner.svg" width="100%" alt="MachineGuard. An oscilloscope screen: the vibration of a motor grows, passes the warning limit and then the fault limit. The motor PWM stops, and the state changes to fault latched.">
+</p>
 
-![MCU](https://img.shields.io/badge/MCU-STM32H755ZI-03234B?logo=stmicroelectronics&logoColor=white)
-![RTOS](https://img.shields.io/badge/RTOS-FreeRTOS%2010.6.2-2E8B57)
-![Language](https://img.shields.io/badge/language-C-00599C)
-![IDE](https://img.shields.io/badge/IDE-STM32CubeIDE%202.3.0-0A7BBB)
-![Status](https://img.shields.io/badge/status-in%20development-E08A00)
+<h1 align="center">MachineGuard</h1>
 
-MachineGuard measures the vibration, current, supply voltage and temperature of a small DC motor. It warns the
-operator when a value is too high, and it stops the motor when a value is critical or when a sensor is lost.
+<p align="center">
+  <b>Real-time monitoring and protection of a DC motor on a dual-core STM32H755, with FreeRTOS on both cores.</b>
+</p>
 
-The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls the motor.
+<p align="center">
+  <img alt="STM32H755ZI" src="https://img.shields.io/badge/MCU-STM32H755ZI-16808F?style=flat-square&labelColor=06141D&logo=stmicroelectronics&logoColor=white">
+  <img alt="FreeRTOS 10.6.2 on both cores" src="https://img.shields.io/badge/FreeRTOS-10.6.2_on_both_cores-16808F?style=flat-square&labelColor=06141D">
+  <img alt="C" src="https://img.shields.io/badge/Language-C-16808F?style=flat-square&labelColor=06141D&logo=c&logoColor=white">
+  <img alt="STM32CubeIDE 2.3.0" src="https://img.shields.io/badge/STM32CubeIDE-2.3.0-16808F?style=flat-square&labelColor=06141D">
+  <img alt="Status: in development" src="https://img.shields.io/badge/Status-in_development-E08A00?style=flat-square&labelColor=06141D">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> &nbsp;•&nbsp;
+  <a href="#system-architecture">Architecture</a> &nbsp;•&nbsp;
+  <a href="#state-machine">State machine</a> &nbsp;•&nbsp;
+  <a href="#freertos-design">FreeRTOS</a> &nbsp;•&nbsp;
+  <a href="#hardware-and-wiring">Wiring</a> &nbsp;•&nbsp;
+  <a href="#build-and-flash">Build and flash</a> &nbsp;•&nbsp;
+  <a href="#status">Status</a>
+</p>
+
+| At a glance | |
+|:--|:--|
+| **What it does** | Measures vibration, current, supply voltage and temperature of a small DC motor. Warns the operator, and stops the motor when a value is critical or a sensor is lost. |
+| **Problem it solves** | A motor often shows small signs before it fails: more vibration, more current, more heat. Nobody watches it all day. |
+| **Built with** | NUCLEO-H755ZI-Q, FreeRTOS, C, MPU6500, INA219, LM35, L9110S, OLED |
+| **Skills shown** | Real-time firmware, two cores with shared memory, sensor drivers, state machines, fault handling |
+| **Most interesting part** | The Cortex-M4 measures and the Cortex-M7 decides. They share one block of memory [without half-written values](#engineering-challenges). |
+| **Run it** | [Wire it](#hardware-and-wiring), then [build and flash](#build-and-flash) |
 
 <p align="center">
   <img src="docs/machineguard-prototype.jpg" width="100%" alt="The MachineGuard prototype: the NUCLEO board between two breadboards with the motor, the sensors, the joystick, the OLED, the LEDs and the buzzer">
   <br><em>Our prototype</em>
 </p>
 
-## Contents
+---
 
-- [Features](#features)
-- [Skills and technologies](#skills-and-technologies)
-- [System architecture](#system-architecture)
-- [State machine](#state-machine)
-- [FreeRTOS design](#freertos-design)
-- [Hardware and wiring](#hardware-and-wiring)
-- [Build and flash](#build-and-flash)
-- [How to use it](#how-to-use-it)
-- [Protection limits](#protection-limits)
-- [Measurements](#measurements)
-- [Project structure](#project-structure)
-- [Status](#status)
-- [Third-party libraries](#third-party-libraries)
-- [Team](#team)
+## Overview
 
-## Features
+**The problem.** A motor that vibrates too much, takes too much current or gets too hot can damage itself and the machine
+around it. The same is true when a sensor cable breaks: the system looks healthy, but nobody measures any more.
+
+**The solution.** MachineGuard measures the motor all the time and compares the values with two limits. Above the first limit
+it warns, and the motor keeps running. Above the second limit, or when a sensor is lost, it stops the motor and keeps it
+stopped until the operator has solved the problem and pressed the button.
+
+### Features
 
 - **Two levels of protection:** a warning while the motor keeps running, and a fault that stops the motor.
 - **Latched fault:** the motor cannot start again until the problem is gone and the operator resets the system.
@@ -59,11 +77,14 @@ The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls 
 
 ## System architecture
 
-![Architecture: inputs, Cortex-M4 tasks, shared memory, Cortex-M7 tasks and outputs](docs/architecture.svg)
+<p align="center">
+  <img src="docs/architecture.svg" width="100%" alt="Architecture: the sensors, the joystick and the button are the inputs. Four Cortex-M4 tasks read the sensors and the joystick, and PublishTask writes the values to shared memory. On the Cortex-M7, MonitorTask runs the state machine and controls the motor driver, the LEDs and the buzzer. SensorTask draws the OLED and LogTask writes the serial log.">
+</p>
 
 ## State machine
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#5BE3F0","primaryTextColor":"#06141D","primaryBorderColor":"#0E6F7E","lineColor":"#6E7781","textColor":"#06141D","clusterBkg":"#E3F9FB","clusterBorder":"#16808F","titleColor":"#06141D","edgeLabelBackground":"#E3F9FB","tertiaryColor":"#E3F9FB","tertiaryTextColor":"#06141D","actorBkg":"#5BE3F0","actorBorder":"#0E6F7E","actorTextColor":"#06141D","actorLineColor":"#6E7781","signalColor":"#6E7781","signalTextColor":"#6E7781","noteBkgColor":"#E3F9FB","noteTextColor":"#06141D","noteBorderColor":"#16808F","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#E3F9FB","transitionColor":"#6E7781","transitionLabelColor":"#06141D","stateLabelColor":"#06141D","labelBoxBkgColor":"#E3F9FB","labelBoxBorderColor":"#16808F","labelTextColor":"#06141D","loopTextColor":"#6E7781","activationBkgColor":"#E3F9FB","activationBorderColor":"#16808F","secondaryColor":"#E3F9FB","secondaryBorderColor":"#16808F","tertiaryBorderColor":"#16808F","rowOdd":"#FFFFFF","rowEven":"#E3F9FB","useGradient":false,"gradientStart":"#0E6F7E","gradientStop":"#0E6F7E"}}}%%
 stateDiagram-v2
   state "RUN NORMAL" as NORMAL
   state "RUN WARNING" as WARNING
@@ -190,6 +211,16 @@ The displayed 50 to 100 % is a real PWM duty of 70 to 100 %, because our motor i
 | Temperature | 45 °C | 60 °C |
 | Sensor or Cortex-M4 lost | – | Yes |
 
+## Engineering challenges
+
+| Challenge | How it is solved |
+|:--|:--|
+| Two cores use the same memory, and one can read while the other writes | A counter in the shared block shows when the Cortex-M4 is writing. The Cortex-M7 reads again when the counter changed. Memory barriers keep the order of the accesses. |
+| The protection must not wait for slow work | The OLED and the serial log have their own tasks with a lower priority. `MonitorTask` puts values in a queue and never waits when it is full. |
+| Vibration depends on the motor power | The normal value is learned for each power step, and the limits are calculated from it. |
+| A value close to the limit must not switch on and off | The warning ends below a lower limit, and only after 2 s of normal values. |
+| A sensor cable gets loose | The Cortex-M4 notices the lost sensor and starts it again. The Cortex-M7 also stops the motor when the Cortex-M4 itself is silent. |
+
 ## Measurements
 
 **Motor current**, measured with the INA219 on our prototype:
@@ -245,6 +276,12 @@ Each library keeps its own license.
 
 ## Team
 
-Roy Eid ([@RoyEid](https://github.com/RoyEid)), Shatha Awarkeh and Charbel Makhoul
+**Roy Eid** ([@RoyEid](https://github.com/RoyEid)), **Shatha Awarkeh** and **Charbel Makhoul**
 
 CENG507 – Embedded System Design, Lebanese International University, Fall 2026–2027
+
+<p align="center">
+  <img src="docs/footer.svg" width="100%" alt="Roy Eid, Shatha Awarkeh, Charbel Makhoul. CENG507, Lebanese International University.">
+</p>
+
+<p align="right"><a href="#readme-top">Back to top</a></p>
