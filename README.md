@@ -85,6 +85,9 @@ flowchart LR
   MON -->|"queue"| LOG
   DIS --> OLED
   LOG --> PC
+  %% Empty space, so that the zoom buttons of GitHub do not cover the outputs
+  OLED ~~~ SPACE["empty space here"]
+  style SPACE fill:none,stroke:none,color:transparent
 ```
 
 ## State machine
