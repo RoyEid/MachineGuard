@@ -1,0 +1,28 @@
+# Build output of STM32CubeIDE
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+
+# Backup files of STM32CubeMX
+Backup/
+*.bak
+
+# Settings of one PC only (they contain local paths)
+*.launch
+language.settings.xml
+.metadata/
+RemoteSystemsTempFiles/
+
+# Other
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
