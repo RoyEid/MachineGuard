@@ -21,6 +21,7 @@ The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls 
 ## Contents
 
 - [Features](#features)
+- [Skills and technologies](#skills-and-technologies)
 - [System architecture](#system-architecture)
 - [State machine](#state-machine)
 - [FreeRTOS design](#freertos-design)
@@ -42,6 +43,19 @@ The Cortex-M4 reads the sensors. The Cortex-M7 makes the decisions and controls 
   limits from it.
 - **Checks itself:** it detects a lost sensor, a disconnected motor, and missing data from the Cortex-M4.
 - **Clear feedback:** OLED display, three LEDs, buzzer sounds, and a serial log with the reason for every fault.
+
+## Skills and technologies
+
+| Area | Used in this project |
+|---|---|
+| Embedded C | STM32 HAL, direct register programming (ADC and timers), interrupts |
+| Real-time systems | FreeRTOS tasks, priorities, queues, critical sections, stack measurement |
+| Dual-core programming | Cortex-M7 and Cortex-M4, shared memory, memory barriers, hardware semaphore at start-up |
+| Interfaces | I2C, UART, ADC, PWM, GPIO, external interrupts |
+| Sensors and control | Vibration, current, voltage and temperature measurement, DC motor control |
+| Software design | State machine, fault handling, separate warning and release limits, debouncing, recovery of a lost sensor |
+| Hardware | Breadboard wiring, soldering, tests with a multimeter |
+| Tools | STM32CubeIDE, STM32CubeMX, ST-LINK debugger, Git and GitHub |
 
 ## System architecture
 
