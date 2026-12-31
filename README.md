@@ -234,9 +234,21 @@ The displayed 50 to 100 % is a real PWM duty of 70 to 100 %, because our motor i
 | Core | Flash | RAM |
 |---|---|---|
 | Cortex-M7 | 66.3 KB of 1024 KB (6.5 %) | 23.7 KB of 512 KB (4.6 %) |
-| Cortex-M4 | 33.3 KB of 1024 KB (3.3 %) | 20.9 KB of 288 KB (7.2 %) |
+| Cortex-M4 | 33.8 KB of 1024 KB (3.3 %) | 20.9 KB of 288 KB (7.2 %) |
 
-The serial log also shows the smallest free stack of every task.
+The serial log also shows the smallest free stack of every task. Measured on the board on 31 December 2026:
+
+| Core | Task | Stack | Smallest free |
+|---|---|---:|---:|
+| M7 | `MonitorTask` | 1536 B | 988 B |
+| M7 | `SensorTask` | 1536 B | 600 B |
+| M7 | `LogTask` | 2048 B | 908 B |
+| M7 | `defaultTask` | 512 B | 384 B |
+| M4 | `MPU6050Task` | 2048 B | 1700 B |
+| M4 | `INA219Task` | 1024 B | 624 B |
+| M4 | `PublishTask` | 1024 B | 820 B |
+| M4 | `TemperatureTask` | 1024 B | 624 B |
+| M4 | `JoystickTask` | 1024 B | 704 B |
 
 ## Project structure
 
@@ -255,13 +267,13 @@ MachineGuard/
 
 ## Status
 
-The project is in development. Still to do:
+The project is in development.
 
-- [ ] Test every fault on the real board
+- [x] Test start, stop, lost vibration sensor and reset on the real board
+- [ ] Test the other warnings and faults on the real board
 - [ ] Set the final limits from measurements
 - [ ] Replace the joystick module: left / right and press do not work on our prototype
 - [ ] Add a watchdog
-- [ ] Record the final stack measurements
 
 ## Third-party libraries
 

@@ -153,7 +153,14 @@ _Static_assert(sizeof(SharedArea_t) == 136U, "Shared data layout changed");
 #define TEMP_PERIOD_MS        500U
 #define TEMP_MAX_FAILS        2U        /* 2 x 500 ms */
 #define TEMP_MAX_AGE_MS       1500U
-#define TEMP_AVERAGE          8U        /* conversions per direction */
+#define TEMP_RECOVER_MS       20U       /* after the wire check, before measuring */
+/*
+ * The mains (50 Hz) disturbs the sensor wire. One measurement every 1 ms for
+ * 100 ms covers exactly 5 mains periods, so this disturbance cancels out.
+ */
+#define TEMP_SAMPLES          100U
+#define TEMP_HISTORY          5U        /* the middle one of 5 readings counts */
+#define TEMP_SMOOTH           0.3f      /* part of a new reading, 1 = no smoothing */
 #define TEMP_FULL_SCALE       65535.0f  /* 16-bit result */
 /*
  * Joystick module KY-023 (5 pins):
@@ -322,6 +329,7 @@ volatile float Temperature_C = 0.0f;
 volatile uint32_t Temp_Problem = TEMP_NOT_CONNECTED;
 volatile uint32_t Temp_Errors = 0;       /* times the sensor was lost */
 volatile uint32_t Temp_Raw = 0;          /* 0 = 0 V, 65535 = 3.3 V */
+volatile float Temp_Noise_C = 0.0f;      /* highest - lowest sample of a reading */
 /* USER CODE END PV */
 /* Private function prototypes -----------------------------------------------*/
 static void MX_GPIO_Init(void);
@@ -357,7 +365,8 @@ static uint32_t IsFresh(uint32_t lastTick, uint32_t maxAge);
 static void PublishSnapshot(void);
 void StartPublishTask(void *argument);
 static HAL_StatusTypeDef Temp_InitADC(void);
-static uint32_t Temp_Read(void);
+static float Temp_Filter(float celsius, uint8_t restart);
+static uint32_t Temp_Read(uint8_t restart);
 void StartTemperatureTask(void *argument);
 void StartJoystickTask(void *argument);
 /* USER CODE END PFP */
@@ -1199,13 +1208,13 @@ static HAL_StatusTypeDef Temp_Convert(uint32_t *value)
 }
 /*
  * Pull the pin weakly up (1) or down (2) for a moment, release it, then
- * measure. With a sensor the pin returns to the sensor voltage.
+ * measure once. With a sensor the pin returns to the sensor voltage.
  * With nothing connected it stays where it was pulled.
+ * This only checks the wire. The value is not used for the temperature.
  */
-static HAL_StatusTypeDef Temp_PullAndMeasure(uint32_t pull, uint32_t *first, uint32_t *sum)
+static HAL_StatusTypeDef Temp_PullAndMeasure(uint32_t pull, uint32_t *value)
 {
     uint32_t shift = TEMP_PIN_NUMBER * 2U;
-    uint32_t value = 0;
     MODIFY_REG(GPIOA->PUPDR, 3UL << shift, pull << shift);
     MODIFY_REG(GPIOA->MODER, 3UL << shift, 0U);              /* input */
     ShortDelay();
@@ -1213,33 +1222,74 @@ static HAL_StatusTypeDef Temp_PullAndMeasure(uint32_t pull, uint32_t *first, uin
     SET_BIT(GPIOA->MODER, 3UL << shift);                     /* analog */
     MODIFY_REG(GPIOA->PUPDR, 3UL << shift, 0U);
     osDelay(TEMP_SETTLE_MS);                 /* let the LM35 recover */
-    for (uint32_t i = 0; i < TEMP_AVERAGE; i++)
+    return Temp_Convert(value);
+}
+/*
+ * Remove what a motor cannot do: jump. First take the middle one of the last
+ * 5 readings, so one wrong reading has no effect. Then follow it slowly.
+ */
+static float Temp_Filter(float celsius, uint8_t restart)
+{
+    static float history[TEMP_HISTORY];
+    static float smooth = 0.0f;
+    static uint32_t next = 0;
+    if (restart)
     {
-        if (Temp_Convert(&value) != HAL_OK)
-            return HAL_TIMEOUT;
-        if (i == 0U)
-            *first = value;
-        *sum += value;
+        for (uint32_t i = 0; i < TEMP_HISTORY; i++)
+            history[i] = celsius;
+        smooth = celsius;
     }
-    return HAL_OK;
+    history[next] = celsius;
+    next = (next + 1U) % TEMP_HISTORY;
+    float sorted[TEMP_HISTORY];
+    for (uint32_t i = 0; i < TEMP_HISTORY; i++)
+    {
+        uint32_t k = i;
+        while (k > 0U && sorted[k - 1U] > history[i])
+        {
+            sorted[k] = sorted[k - 1U];
+            k--;
+        }
+        sorted[k] = history[i];
+    }
+    smooth += (sorted[TEMP_HISTORY / 2U] - smooth) * TEMP_SMOOTH;
+    return smooth;
 }
 /* One temperature reading. Returns TEMP_OK or the problem that was found. */
-static uint32_t Temp_Read(void)
+static uint32_t Temp_Read(uint8_t restart)
 {
-    uint32_t high = 0, low = 0, sum = 0;
-    if (Temp_PullAndMeasure(1U, &high, &sum) != HAL_OK ||
-        Temp_PullAndMeasure(2U, &low, &sum) != HAL_OK)
+    uint32_t high = 0, low = 0, value = 0, sum = 0;
+    uint32_t smallest = 0xFFFFFFFFUL, largest = 0;
+    if (Temp_PullAndMeasure(1U, &high) != HAL_OK ||
+        Temp_PullAndMeasure(2U, &low) != HAL_OK)
         return TEMP_ADC_ERROR;
-    Temp_Raw = sum / (2U * TEMP_AVERAGE);
     /* More than 10 % difference: the pin is not connected to anything */
     if (high > low + 6553U)
         return TEMP_NOT_CONNECTED;
+    /* Now the real measurement, without pulling the pin */
+    osDelay(TEMP_RECOVER_MS);
+    uint32_t tick = osKernelGetTickCount();
+    for (uint32_t i = 0; i < TEMP_SAMPLES; i++)
+    {
+        if (Temp_Convert(&value) != HAL_OK)
+            return TEMP_ADC_ERROR;
+        sum += value;
+        if (value < smallest)
+            smallest = value;
+        if (value > largest)
+            largest = value;
+        tick++;
+        osDelayUntil(tick);                  /* exactly 1 ms per sample */
+    }
+    Temp_Raw = sum / TEMP_SAMPLES;
+    Temp_Noise_C = (float)(largest - smallest) * TEMP_ADC_SUPPLY_V /
+                   TEMP_FULL_SCALE / TEMP_V_PER_DEGREE;
     float volt = (float)Temp_Raw * TEMP_ADC_SUPPLY_V / TEMP_FULL_SCALE;
     if (volt < TEMP_MIN_V)
         return TEMP_NO_SIGNAL;
     if (volt > TEMP_MAX_V)
         return TEMP_TOO_HIGH;
-    Temperature_C = volt / TEMP_V_PER_DEGREE;
+    Temperature_C = Temp_Filter(volt / TEMP_V_PER_DEGREE, restart);
     return TEMP_OK;
 }
 /**
@@ -1255,7 +1305,7 @@ void StartTemperatureTask(void *argument)
     {
         if (!ready)
             ready = (Temp_InitADC() == HAL_OK) ? 1U : 0U;
-        uint32_t problem = ready ? Temp_Read() : TEMP_ADC_ERROR;
+        uint32_t problem = ready ? Temp_Read(Temp_Valid ? 0U : 1U) : TEMP_ADC_ERROR;
         if (problem == TEMP_ADC_ERROR)
             ready = 0;                       /* start the converter again */
         if (problem == TEMP_OK)
